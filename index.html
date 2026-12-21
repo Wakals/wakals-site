@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafcfb">
+  <title>wakals</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      if (localStorage.getItem("wakals-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark"
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="content/projects.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <div class="landscape" aria-hidden="true">
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
+      <defs>
+        <linearGradient id="sea">
+          <stop stop-color="#42bc9c"/>
+          <stop offset=".34" stop-color="#62ceb8"/>
+          <stop offset=".68" stop-color="#67c8d5"/>
+          <stop offset="1" stop-color="#63a9d2"/>
+        </linearGradient>
+      </defs>
+      <g id="waves" stroke="url(#sea)" stroke-width=".85"></g>
+    </svg>
+  </div>
+
+  <header class="masthead">
+    <a class="brand" href="#/">
+      <img src="assets/mark.svg" width="36" height="30" alt="">
+      wakals
+    </a>
+    <button type="button" class="round theme-toggle" aria-label="Dark mode" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.7 14.3A9 9 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z"/>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.25"/>
+        <path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m0-14.8-1.8 1.8M6.4 17.6l-1.8 1.8"/>
+      </svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="home">
+      <h1>
+        <a class="portal" href="#/research">
+          <span class="sculpture">
+            <img src="assets/archive.webp" alt="" width="1536" height="1024" fetchpriority="high" draggable="false">
+          </span>
+          <span class="portal-title">Research Artifacts
+            <span class="round">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </span>
+          </span>
+        </a>
+      </h1>
+    </section>
+
+    <section id="research" aria-labelledby="heading" hidden>
+      <div class="section-head">
+        <a class="round back" href="#/" aria-label="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </a>
+        <div>
+          <h1 id="heading" tabindex="-1"></h1>
+          <div id="project-meta"></div>
+        </div>
+      </div>
+      <div id="items"></div>
+      <div id="empty" hidden>
+        <svg viewBox="0 0 96 76" aria-hidden="true">
+          <path class="folder-back" d="M12 56V19q0-6 6-6h20q3 0 5 3l4 5h30q6 0 6 6v29Z"/>
+          <path class="folder-front" d="M11 30h74q5 0 4 5l-5 25q-1 5-6 5H18q-5 0-6-5L7 35q-1-5 4-5Z"/>
+        </svg>
+        <p></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

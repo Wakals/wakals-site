@@ -230,6 +230,10 @@ body[data-view="content"] .landscape { display: none; }
   object-fit: contain;
 }
 .project-info { flex: 1; }
+/* Keep titles aligned when only some projects have covers. */
+@media (min-width: 701px) {
+  .project-info { order: -1; }
+}
 .project-title::after {
   content: "";
   position: absolute;
@@ -270,6 +274,7 @@ h2 {
 .metadata a::after { content: ""; position: absolute; inset: -10px -6px; }
 .metadata a svg { width: 14px; height: 14px; }
 .update { padding-block: clamp(26px, 3.5vh, 42px); }
+.update h2 { text-wrap: balance; }
 .update:last-child { border-bottom: 0; }
 .article-toggle {
   display: flex;
@@ -296,6 +301,75 @@ h2 {
 .prose img {
   max-width: 100%;
   border-radius: 10px;
+}
+
+/* Paired images stay together at every screen width. */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 30px;
+  margin-top: 22px;
+}
+.gallery figure, .enlarged figure { margin: 0; min-width: 0; }
+.figure-images {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+}
+button.figure-images { cursor: zoom-in; }
+.gallery img {
+  aspect-ratio: var(--preview-ratio, auto);
+  object-fit: cover;
+}
+.figure-images img {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border-radius: 9px;
+}
+.gallery figcaption, .enlarged figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 15px;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.gallery strong, .enlarged strong {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.enlarged {
+  /* Reserve space for the close button and a two-line caption. */
+  --image-space: calc(100svh - 148px);
+  width: min(94vw, 1050px, 2 * var(--image-space));
+  max-width: none;
+  max-height: calc(100svh - 16px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: white;
+}
+.enlarged::backdrop { background: rgb(7 16 20 / .97); }
+.enlarged img { max-height: var(--image-space); object-fit: contain; }
+.enlarged .round { display: grid; margin: 6px 6px 14px auto; border-color: #ffffff60; }
+.enlarged .round:hover { background: #ffffff24; }
+.enlarged strong { color: #8fe0c8; }
+html:has(.enlarged[open]) { overflow: hidden; }
+@media (max-width: 620px) and (orientation: portrait) {
+  .enlarged { width: min(92vw, 418px); }
+  .enlarged .figure-images { flex-direction: column; }
+  .enlarged .figure-images img {
+    flex: none;
+    width: auto;
+    max-width: 100%;
+    max-height: calc((var(--image-space) - 5px) / 2);
+  }
 }
 
 /* Native player, with a full-size, tap-to-play poster */
@@ -382,6 +456,9 @@ h2 {
   .metadata { gap: 8px 16px; font-size: 13px; }
   .film { margin-top: 16px; border-radius: 11px; }
   .prose { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .metadata a svg { display: none; }
 }
 @media (max-height: 540px) {
   :root { --top: 10px; }

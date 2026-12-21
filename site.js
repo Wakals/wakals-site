@@ -67,7 +67,7 @@ function metadata(item) {
     date.dateTime = item.date
     row.append(date)
   }
-  for (const [label, url] of [["Paper", item.paper], ["Code", item.code]]) {
+  for (const [label, url] of [["Project", item.website], ["Paper", item.paper], ["Code", item.code]]) {
     if (!url) continue
     const link = element("a", "", label)
     link.href = url
@@ -249,11 +249,60 @@ function article(body) {
   return prose
 }
 
+function enlarge(preview, label) {
+  for (const video of items.querySelectorAll("video")) video.pause()
+  const dialog = element("dialog", "enlarged")
+  dialog.setAttribute("aria-label", label.textContent)
+  const close = element("button", "round")
+  close.type = "button"
+  close.setAttribute("aria-label", "Close")
+  close.append(icon("M6 6l12 12M6 18 18 6"))
+  const figure = element("figure")
+  const full = element("div", "figure-images")
+  for (const img of preview.children) full.append(img.cloneNode())
+  figure.append(full, label.cloneNode(true))
+  dialog.append(close, figure)
+  close.onclick = () => dialog.close()
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close()
+  }
+  dialog.onclose = () => dialog.remove()
+  items.append(dialog)
+  dialog.showModal()
+}
+
+function gallery(figures) {
+  const grid = element("div", "gallery")
+  for (const { images, caption, value, previewRatio } of figures) {
+    const figure = element("figure")
+    const preview = element("button", "figure-images")
+    preview.type = "button"
+    preview.setAttribute("aria-label", "Enlarge " + caption)
+    preview.setAttribute("aria-haspopup", "dialog")
+    if (previewRatio) preview.style.setProperty("--preview-ratio", previewRatio)
+    for (const { src, alt } of images) {
+      const img = element("img")
+      img.loading = "lazy"
+      img.alt = alt
+      img.src = src
+      preview.append(img)
+    }
+    const label = element("figcaption")
+    label.append(element("span", "", caption))
+    if (value) label.append(element("strong", "", value))
+    preview.onclick = () => enlarge(preview, label)
+    figure.append(preview, label)
+    grid.append(figure)
+  }
+  return grid
+}
+
 function updateRow(update, index) {
   const row = element("article", "update")
   const title = element("h2")
   row.append(title, metadata(update))
   if (update.video) row.append(player(update))
+  if (update.figures?.length) row.append(gallery(update.figures))
   if (update.body) {
     const prose = article(update.body)
     prose.id = "post-" + index

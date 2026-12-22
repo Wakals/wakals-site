@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fafcfb">
+  <meta name="theme-color" content="#f8fbfa">
   <title>wakals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <script>
@@ -15,20 +15,23 @@
   </script>
   <link rel="stylesheet" href="style.css">
   <script defer src="content/projects.js"></script>
+  <script defer src="assets/vendor/motion.js"></script>
+  <script defer src="effects.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body>
   <div class="landscape" aria-hidden="true">
-    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
+    <svg viewBox="0 0 1440 640" preserveAspectRatio="none" fill="none">
       <defs>
-        <linearGradient id="sea">
-          <stop stop-color="#42bc9c"/>
-          <stop offset=".34" stop-color="#62ceb8"/>
-          <stop offset=".68" stop-color="#67c8d5"/>
-          <stop offset="1" stop-color="#63a9d2"/>
+        <linearGradient id="sea" gradientUnits="userSpaceOnUse" x2="1440">
+          <stop stop-color="#2bba9b"/>
+          <stop offset=".29" stop-color="#52d6b3"/>
+          <stop offset=".54" stop-color="#48c6cd"/>
+          <stop offset=".76" stop-color="#60bedb"/>
+          <stop offset="1" stop-color="#498cc9"/>
         </linearGradient>
       </defs>
-      <g id="waves" stroke="url(#sea)" stroke-width=".85"></g>
+      <g id="waves" stroke="url(#sea)"></g>
     </svg>
   </div>
 
@@ -52,11 +55,14 @@
     <section id="home">
       <h1>
         <a class="portal" href="#/research">
-          <span class="sculpture">
-            <img src="assets/archive.webp" alt="" width="1536" height="1024" fetchpriority="high" draggable="false">
+          <span class="sculpture" aria-hidden="true">
+            <span class="glass">
+              <img src="assets/archive.webp" alt="" width="1536" height="1024" fetchpriority="high" draggable="false">
+            </span>
           </span>
-          <span class="portal-title">Research Artifacts
-            <span class="round">
+          <span class="portal-title">
+            <span class="word">Research</span> <em class="word">Artifacts</em>
+            <span class="round beam" aria-hidden="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </span>
           </span>

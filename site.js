@@ -18,25 +18,15 @@ function setTheme(dark) {
 
 setTheme(document.documentElement.dataset.theme === "dark")
 theme.addEventListener("click", () => {
-  setTheme(document.documentElement.dataset.theme !== "dark")
-  try {
-    localStorage.setItem("wakals-theme", document.documentElement.dataset.theme)
-  } catch {}
+  effects.changeTheme(theme, () => {
+    setTheme(document.documentElement.dataset.theme !== "dark")
+    try {
+      localStorage.setItem("wakals-theme", document.documentElement.dataset.theme)
+    } catch {}
+  })
 })
 
 const svgNS = "http://www.w3.org/2000/svg"
-const waves = document.querySelector("#waves")
-for (let i = 0; i <= 44; i++) {
-  const t = i / 44
-  const line = document.createElementNS(svgNS, "path")
-  line.setAttribute("d", [
-    `M -5 ${91 + 204*t}`,
-    `C 224 ${-36 + 478*t} 341 ${345 - 252*t} 688 ${264 + 107*t}`,
-    `S 1180 ${-53 + 526*t} 1445 ${66 + 184*t}`
-  ].join(" "))
-  line.setAttribute("vector-effect", "non-scaling-stroke")
-  waves.append(line)
-}
 
 function element(tag, className, text) {
   const node = document.createElement(tag)
@@ -84,22 +74,32 @@ function metadata(item) {
 function projectRow(project) {
   const row = element("article", "project")
   const cover = project.cover || project.updates.find(update => update.poster)?.poster
-  if (cover) {
-    const image = element("img", "project-image")
-    image.loading = "lazy"
-    image.alt = ""
-    image.onerror = () => { image.hidden = true }
-    image.src = cover
-    row.append(image)
+  const art = element("div", "project-art")
+  const image = element("img", "project-image")
+  image.loading = "lazy"
+  image.alt = ""
+  function placeholder() {
+    art.classList.add("placeholder")
+    image.className = "folder-image"
+    image.onerror = null
+    image.src = "assets/archive.webp"
   }
+  if (cover) {
+    image.onerror = placeholder
+    image.src = cover
+  } else placeholder()
+  art.append(image)
+  effects.spotlight(row, art)
 
   const info = element("div", "project-info")
   const title = element("h2")
   const link = element("a", "project-title", project.title)
   link.href = "#/research/" + encodeURIComponent(project.id)
   title.append(link)
-  info.append(title, metadata(project))
-  row.append(info, icon("M4 12h16m-7-7 7 7-7 7"))
+  const arrow = element("span", "round")
+  arrow.append(icon("M4 12h16m-7-7 7 7-7 7"))
+  info.append(title, arrow, metadata(project))
+  row.append(art, info)
   return row
 }
 
@@ -134,7 +134,7 @@ function player(update) {
 
   const cover = element("img", "cover")
   const play = element("button", "play")
-  const badge = element("span")
+  const badge = element("span", "beam")
   let previewFrame = false
   play.type = "button"
   play.append(badge)
@@ -249,19 +249,80 @@ function article(body) {
   return prose
 }
 
+// Aceternity Compare, using a native range for mouse, touch and keyboard input.
+function compareImages(dialog, toolbar, full) {
+  const modes = element("div", "modes")
+  modes.setAttribute("role", "group")
+  modes.setAttribute("aria-label", "Image layout")
+  const compare = element("button", "", "Compare")
+  const pairs = element("button", "", "Pair")
+  compare.type = pairs.type = "button"
+  modes.append(compare, pairs)
+  toolbar.prepend(modes)
+
+  const divider = element("span", "divider")
+  divider.append(icon("M9 8l-4 4 4 4m6-8 4 4-4 4"))
+  const slider = element("input", "split")
+  slider.type = "range"
+  slider.value = "50"
+  slider.setAttribute("aria-label", "Reveal input image")
+  slider.oninput = () => {
+    full.style.setProperty("--split", slider.value + "%")
+    slider.setAttribute("aria-valuetext", slider.value + "% input, " + (100 - slider.value) + "% target")
+  }
+  slider.oninput()
+  full.append(divider, slider)
+
+  function select(split) {
+    dialog.dataset.mode = split ? "compare" : "pairs"
+    compare.setAttribute("aria-pressed", String(split))
+    pairs.setAttribute("aria-pressed", String(!split))
+    slider.hidden = divider.hidden = !split
+    if (dialog.open) effects.slide(full, split ? -1 : 1)
+  }
+  compare.onclick = () => { if (slider.hidden) select(true) }
+  pairs.onclick = () => { if (!slider.hidden) select(false) }
+  select(true)
+}
+
 function enlarge(preview, label) {
   for (const video of items.querySelectorAll("video")) video.pause()
   const dialog = element("dialog", "enlarged")
-  dialog.setAttribute("aria-label", label.textContent)
+  dialog.setAttribute("aria-label", label.firstChild.textContent)
+  const toolbar = element("div", "viewer-tools")
   const close = element("button", "round")
   close.type = "button"
   close.setAttribute("aria-label", "Close")
   close.append(icon("M6 6l12 12M6 18 18 6"))
+  toolbar.append(close)
   const figure = element("figure")
   const full = element("div", "figure-images")
-  for (const img of preview.children) full.append(img.cloneNode())
+  const images = [...preview.querySelectorAll("img")]
+  for (const img of images) {
+    const copy = img.cloneNode()
+    copy.loading = "eager"
+    full.append(copy)
+  }
+  // Only overlay images that can share one coordinate system without cropping.
+  if (images.length === 2) {
+    const [a, b] = images
+    function enableComparison() {
+      const ratio = a.naturalWidth / a.naturalHeight
+      if (ratio && ratio === b.naturalWidth / b.naturalHeight) {
+        dialog.style.setProperty("--image-ratio", ratio)
+        compareImages(dialog, toolbar, full)
+      }
+    }
+    if (a.naturalWidth && b.naturalWidth) enableComparison()
+    else {
+      // The preview can be tapped while its second image is still loading.
+      Promise.all(images.map(img => img.decode())).then(() => {
+        if (dialog.open) enableComparison()
+      }).catch(() => {}) // Leave the individual images and their alt text available.
+    }
+  }
   figure.append(full, label.cloneNode(true))
-  dialog.append(close, figure)
+  dialog.append(toolbar, figure)
   close.onclick = () => dialog.close()
   dialog.onclick = event => {
     if (event.target === dialog) dialog.close()
@@ -269,6 +330,7 @@ function enlarge(preview, label) {
   dialog.onclose = () => dialog.remove()
   items.append(dialog)
   dialog.showModal()
+  effects.slide(full, 0)
 }
 
 function gallery(figures) {
@@ -355,9 +417,10 @@ function render() {
 
   home.hidden = inResearch
   research.hidden = !inResearch
-  document.body.dataset.view = !inResearch ? "home" : entries.length ? "content" : "empty"
+  document.body.dataset.view = !inResearch ? "home" : !entries.length ? "empty" : project ? "content" : "catalog"
   if (inResearch) {
-    heading.textContent = project ? project.title : "Research Artifacts"
+    if (project) heading.textContent = project.title
+    else heading.replaceChildren("Research ", element("em", "", "Artifacts"))
     back.href = project ? "#/research" : "#/"
     back.setAttribute("aria-label", project ? "All projects" : "Home")
     if (project) projectMeta.append(metadata(project))
@@ -366,6 +429,7 @@ function render() {
     items.append(...entries.map(project ? updateRow : projectRow))
   }
   document.title = inResearch ? heading.textContent + " · wakals" : "wakals"
+  effects.enter(!inResearch)
   window.scrollTo(0, returning ? listScroll : 0)
   const previousLink = returning && items.children[catalog.indexOf(currentProject)]?.querySelector("a")
   currentProject = project

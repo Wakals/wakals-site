@@ -382,6 +382,8 @@ function updateRow(update, index) {
     row.append(prose)
   } else {
     title.textContent = update.title
+    // A standalone film may share its title with the project.
+    title.hidden = !!update.video && update.title === heading.textContent
   }
   return row
 }

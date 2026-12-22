@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8fbfa">
+  <meta name="theme-color" content="#fffbed">
   <title>wakals</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <script>
@@ -23,15 +23,22 @@
   <div class="landscape" aria-hidden="true">
     <svg viewBox="0 0 1440 640" preserveAspectRatio="none" fill="none">
       <defs>
-        <linearGradient id="sea" gradientUnits="userSpaceOnUse" x2="1440">
-          <stop stop-color="#2bba9b"/>
-          <stop offset=".29" stop-color="#52d6b3"/>
-          <stop offset=".54" stop-color="#48c6cd"/>
-          <stop offset=".76" stop-color="#60bedb"/>
-          <stop offset="1" stop-color="#498cc9"/>
+        <filter id="lemon-glass" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="
+            -.64  .86  .78 0 0
+             .08 1.08 -.16 0 0
+            1.17  .10 -.27 0 0
+               0    0    0 1 0"/>
+        </filter>
+        <linearGradient id="sunlight" gradientUnits="userSpaceOnUse" x2="1440">
+          <stop stop-color="#dfa91f"/>
+          <stop offset=".29" stop-color="#efc638"/>
+          <stop offset=".54" stop-color="#e9b52d"/>
+          <stop offset=".76" stop-color="#efbc3a"/>
+          <stop offset="1" stop-color="#d59318"/>
         </linearGradient>
       </defs>
-      <g id="waves" stroke="url(#sea)"></g>
+      <g id="waves" stroke="url(#sunlight)"></g>
     </svg>
   </div>
 

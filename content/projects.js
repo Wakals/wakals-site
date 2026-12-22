@@ -4,7 +4,13 @@ const projects = [
     id: "think-with-code",
     title: "Think with Code",
     date: "2026-12",
-    updates: []
+    updates: [
+      {
+        title: "Think with Code",
+        video: "content/think-with-code/think-with-code.mp4",
+        poster: "content/think-with-code/cover.jpg"
+      }
+    ]
   },
   {
     id: "omnitaskonomy",

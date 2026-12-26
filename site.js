@@ -71,6 +71,12 @@ function metadata(item) {
   return row
 }
 
+function projectLink(project, className) {
+  const link = element("a", className, project.title)
+  link.href = "#/research/" + encodeURIComponent(project.id)
+  return link
+}
+
 function projectRow(project) {
   const row = element("article", "project")
   const cover = project.cover
@@ -93,9 +99,7 @@ function projectRow(project) {
 
   const info = element("div", "project-info")
   const title = element("h2")
-  const link = element("a", "project-title", project.title)
-  link.href = "#/research/" + encodeURIComponent(project.id)
-  title.append(link)
+  title.append(projectLink(project, "project-title"))
   const arrow = element("span", "round")
   arrow.append(icon("M4 12h16m-7-7 7 7-7 7"))
   info.append(title, arrow, metadata(project))
@@ -395,24 +399,48 @@ const catalog = newestFirst(projects.map(project => {
   return { ...project, id, updates, cover, date: project.date || updates[0]?.date }
 }))
 
-// Only keep shortcuts for published projects. The catalog still lists every project.
 const nav = document.querySelector(".tools nav")
-for (const link of nav.querySelectorAll("[data-project]")) {
-  const project = catalog.find(entry => entry.id === link.dataset.project)
-  link.hidden = !project
-  if (!project) continue
-  link.href = "#/research/" + encodeURIComponent(project.id)
-  link.setAttribute("aria-label", project.title)
+const projectToggle = nav.querySelector(".project-toggle")
+const projectMenu = nav.querySelector("#project-menu")
+const projectIcons = nav.querySelector("#project-icons").content
+const projectLinks = new Map()
+for (const project of catalog) {
+  const link = projectLink(project)
+  const glyph = projectIcons.getElementById(project.id)
+  link.prepend(glyph || icon("M6 2h8l6 6v12q0 2-2 2H6q-2 0-2-2V4q0-2 2-2Zm7 2v5h5Z"))
+  projectMenu.append(link)
+  projectLinks.set(project, link)
 }
-const links = [...nav.querySelectorAll("a[href]")]
-function selectLink(inResearch, project) {
-  const shortcut = project && links.find(link => link.dataset.project === project.id)
-  const active = shortcut || links[inResearch ? 1 : 0]
-  for (const link of links) {
-    if (link === active) link.setAttribute("aria-current", project && !shortcut ? "location" : "page")
-    else link.removeAttribute("aria-current")
+
+function setMenu(open) {
+  projectMenu.hidden = !open
+  projectToggle.setAttribute("aria-expanded", String(open))
+}
+projectToggle.addEventListener("click", () => setMenu(projectMenu.hidden))
+projectMenu.addEventListener("click", event => {
+  if (!event.target.closest("a")) return
+  setMenu(false)
+  projectToggle.focus({ preventScroll: true })
+})
+function closeOutside(event) {
+  if (!projectMenu.hidden && !projectToggle.contains(event.target) && !projectMenu.contains(event.target)) {
+    setMenu(false)
   }
-  nav.style.setProperty("--index", links.indexOf(active))
+}
+document.addEventListener("click", closeOutside)
+document.addEventListener("focusin", closeOutside)
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !projectMenu.hidden) {
+    setMenu(false)
+    projectToggle.focus({ preventScroll: true })
+  }
+})
+
+function selectLink(inResearch, project) {
+  setMenu(false)
+  const active = inResearch ? projectLinks.get(project) || projectMenu.firstElementChild : nav.querySelector("a")
+  nav.querySelector("[aria-current]")?.removeAttribute("aria-current")
+  active.setAttribute("aria-current", "page")
 }
 
 const prints = home.querySelector(".prints")

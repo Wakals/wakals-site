@@ -73,7 +73,7 @@ function metadata(item) {
 
 function projectRow(project) {
   const row = element("article", "project")
-  const cover = project.cover || project.updates.find(update => update.poster)?.poster
+  const cover = project.cover
   const art = element("div", "project-art")
   const image = element("img", "project-image")
   image.loading = "lazy"
@@ -391,12 +391,45 @@ function updateRow(update, index) {
 const catalog = newestFirst(projects.map(project => {
   const updates = newestFirst(project.updates)
   const id = project.id || project.title
-  return { ...project, id, updates, date: project.date || updates[0]?.date }
+  const cover = project.cover || updates.find(update => update.poster)?.poster
+  return { ...project, id, updates, cover, date: project.date || updates[0]?.date }
 }))
+
+// Only keep shortcuts for published projects. The catalog still lists every project.
+const nav = document.querySelector(".tools nav")
+for (const link of nav.querySelectorAll("[data-project]")) {
+  const project = catalog.find(entry => entry.id === link.dataset.project)
+  link.hidden = !project
+  if (!project) continue
+  link.href = "#/research/" + encodeURIComponent(project.id)
+  link.setAttribute("aria-label", project.title)
+}
+const links = [...nav.querySelectorAll("a[href]")]
+function selectLink(inResearch, project) {
+  const shortcut = project && links.find(link => link.dataset.project === project.id)
+  const active = shortcut || links[inResearch ? 1 : 0]
+  for (const link of links) {
+    if (link === active) link.setAttribute("aria-current", project && !shortcut ? "location" : "page")
+    else link.removeAttribute("aria-current")
+  }
+  nav.style.setProperty("--index", links.indexOf(active))
+}
+
+const prints = home.querySelector(".prints")
+for (const { cover } of catalog.filter(project => project.cover).slice(0, 2)) {
+  const preview = element("img")
+  preview.alt = ""
+  preview.draggable = false
+  preview.loading = "lazy"
+  preview.fetchPriority = "low"
+  preview.onerror = () => { preview.hidden = true }
+  preview.src = cover
+  prints.append(preview)
+}
 
 // Keep the selected project in view when returning to a long list.
 history.scrollRestoration = "manual"
-let listScroll = 0
+let listScroll
 let currentProject
 
 function render() {
@@ -404,8 +437,11 @@ function render() {
   const inResearch = section === "research"
   const project = inResearch && catalog.find(entry => encodeURIComponent(entry.id) === id)
   const entries = project ? project.updates : catalog
-  const returning = currentProject && inResearch && !project
-  if (!research.hidden && !currentProject && project) listScroll = window.scrollY
+  const returning = currentProject && inResearch && !project && listScroll !== undefined
+  if (project) {
+    // A shortcut can open a project without a previous position in the catalog.
+    listScroll = document.body.dataset.view === "catalog" ? window.scrollY : undefined
+  }
 
   previews.disconnect()
   visiblePlayers.disconnect()
@@ -419,6 +455,7 @@ function render() {
 
   home.hidden = inResearch
   research.hidden = !inResearch
+  selectLink(inResearch, project)
   document.body.dataset.view = !inResearch ? "home" : !entries.length ? "empty" : project ? "content" : "catalog"
   if (inResearch) {
     if (project) heading.textContent = project.title
@@ -434,6 +471,7 @@ function render() {
   effects.enter(!inResearch)
   window.scrollTo(0, returning ? listScroll : 0)
   const previousLink = returning && items.children[catalog.indexOf(currentProject)]?.querySelector("a")
+  if (previousLink) previousLink.scrollIntoView({ block: "nearest" })
   currentProject = project
   return previousLink || (inResearch ? heading : home.querySelector(".portal"))
 }

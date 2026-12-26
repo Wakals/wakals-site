@@ -20,15 +20,16 @@
 
 :root {
   color-scheme: light;
-  --paper: #fffbed;
+  --paper: #fffdf4;
   --surface: #fff;
   --ink: #2e281c;
   --quiet: #736344;
   --line: #6546142b;
-  --tint: #fff0ac;
-  --accent: #905a0d;
-  --lemon: 255, 228, 90;
-  --honey: 255, 207, 80;
+  --tint: #fff5c7;
+  --accent: #895e18;
+  --lemon: 255, 232, 127;
+  --honey: 255, 221, 132;
+  --nav-ink: #948769;
   --shadow: 104, 72, 5;
   --glass-color: url(#lemon-glass);
   --edge: clamp(22px, 4.4vw, 82px);
@@ -50,6 +51,7 @@
   --line: #ffe5a739;
   --tint: #483918;
   --accent: #ffe58a;
+  --nav-ink: #aea285;
   --lemon: 156, 125, 32;
   --honey: 182, 125, 18;
   --shadow: 14, 8, 1;
@@ -124,8 +126,129 @@ h1 em { color: var(--accent); font-weight: 375; }
   line-height: 1;
   letter-spacing: -.064em;
 }
-.brand img { filter: brightness(0) saturate(100%) invert(16%) sepia(15%) saturate(700%); }
-[data-theme="dark"] .brand img { filter: brightness(0) invert(95%) sepia(16%); }
+.masthead svg { fill: currentColor; stroke: none; overflow: visible; }
+.brand:is(:hover, :focus-visible) use { animation: ripple .52s var(--delay, 0s) ease-in-out; }
+.brand use:nth-of-type(2) { --delay: .07s; }
+.brand use:nth-of-type(3) { --delay: .14s; }
+@keyframes ripple {
+  35% { translate: 1px -2px; }
+  70% { translate: -1px 1px; }
+}
+
+/* The active tile follows the current route, independently of hover. */
+.tools {
+  --step: 52px;
+  --tray: rgba(var(--honey), .18);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.tools nav {
+  position: relative;
+  display: flex;
+  border-radius: 18px;
+  background: var(--tray);
+  transition: background-color .22s;
+}
+.tools nav::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto auto 4px;
+  width: calc(var(--step) - 8px);
+  aspect-ratio: 1;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 2px 5px rgba(var(--shadow), .08), 0 1px 1px rgba(var(--shadow), .05);
+  translate: calc(var(--step) * var(--index, 0)) 0;
+  transition: translate .38s var(--ease);
+}
+.tools a, .theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--step);
+  height: var(--step);
+  border-radius: 16px;
+  color: var(--nav-ink);
+  transition: color .18s, scale .25s var(--ease);
+}
+.tools a[aria-current] { color: var(--accent); }
+.tools :is(a, button):focus-visible { outline-offset: 1px; }
+.tools :is(a, button):active { scale: .89; }
+.tools svg { width: 23px; height: 23px; }
+.tools :is(a, button)::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: 100%;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 540;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity .16s, translate .24s var(--ease);
+}
+.tools .theme-toggle[aria-pressed="true"]::after { content: "Light mode"; }
+.tools :is(a, button):is(:focus-visible, :active)::after { opacity: 1; translate: 0; }
+.theme-toggle svg { width: 21px; height: 21px; }
+.sun path { stroke: currentColor; stroke-width: 2.6; }
+.sun, .moon {
+  transform-origin: center;
+  transition: transform .42s var(--ease), opacity .25s;
+}
+.moon, [data-theme="dark"] .sun { transform: rotate(-65deg) scale(.45); opacity: 0; }
+[data-theme="dark"] .moon { transform: none; opacity: 1; }
+
+@media (min-width: 1150px) and (min-height: 560px) {
+  .tools {
+    position: fixed;
+    top: clamp(112px, 17svh, 198px);
+    left: calc(var(--edge) - 8px);
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tools nav { flex-direction: column; background: transparent; }
+  .tools nav:is(:hover, :has(:focus-visible)) { background: var(--tray); }
+  .tools nav::before { translate: 0 calc(var(--step) * var(--index, 0)); }
+  .tools :is(a, button)::after {
+    top: auto;
+    left: calc(100% + 12px);
+    translate: -5px 0;
+  }
+  body:not([data-view="home"]) .tools :is(a, button)::after {
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: 0 2px 10px rgba(var(--shadow), .09);
+  }
+  [data-view="catalog"] #research { --inset: calc(var(--edge) + 70px); }
+}
+@media (max-width: 1149px), (max-height: 559px) {
+  .tools :is(a:last-child, button)::after { right: 0; }
+}
+@media (hover: hover) {
+  .tools :is(a, button):hover { color: var(--ink); }
+  .tools:not(:has(:focus-visible)) :is(a, button):hover::after { opacity: 1; translate: 0; }
+}
+.terminal rect { opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tools a:is(:hover, :focus-visible) .house { animation: hop .38s ease-out; }
+  @keyframes hop {
+    40% { translate: 0 -3px; rotate: -5deg; }
+    75% { translate: 0 1px; rotate: 2deg; }
+  }
+  .folder path:last-child, .layers path, .theme-toggle svg { transition: transform .36s var(--ease); }
+  .folder path:last-child { transform-origin: 50% 88%; }
+  .tools a:is(:hover, :focus-visible) .folder path:last-child { transform: scale(1.06, .8) skewX(-7deg); }
+  .tools a:is(:hover, :focus-visible) .terminal rect { animation: blink .46s steps(1) 2; }
+  @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+  .tools a:is(:hover, :focus-visible) .layers path:first-child { transform: translateY(-2px); }
+  .tools a:is(:hover, :focus-visible) .layers path:last-child { transform: translateY(2px); }
+  .theme-toggle:is(:hover, :focus-visible) svg { transform: rotate(35deg) scale(1.1); }
+}
+
 .round {
   display: inline-grid;
   place-items: center;
@@ -138,13 +261,10 @@ h1 em { color: var(--accent); font-weight: 375; }
 }
 .round svg { width: 21px; height: 21px; transition: transform .45s var(--ease); }
 .round:active { scale: .92; }
-.theme-toggle, .back {
+.back {
   background: color-mix(in srgb, var(--surface) 56%, transparent);
   box-shadow: inset 0 1px 2px #ffffff25, 0 3px 12px rgba(var(--shadow), .035);
 }
-.theme-toggle svg { width: 20px; height: 20px; }
-.sun, [data-theme="dark"] .moon { display: none; }
-[data-theme="dark"] .sun { display: block; }
 
 /* The contours repeat the terrain print on the paper in the folder. */
 .landscape {
@@ -154,21 +274,20 @@ h1 em { color: var(--accent); font-weight: 375; }
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 58% 56% at 3% 95%, rgba(var(--lemon), .31), transparent),
-    radial-gradient(ellipse 59% 65% at 98% 95%, rgba(var(--honey), .32), transparent),
-    radial-gradient(ellipse 48% 42% at 52% 35%, rgba(var(--honey), .11), transparent),
-    linear-gradient(164deg, rgba(var(--lemon), .08), transparent 48%, rgba(var(--lemon), .11));
+    radial-gradient(ellipse 58% 56% at 3% 95%, rgba(var(--lemon), .17), transparent),
+    radial-gradient(ellipse 59% 65% at 98% 95%, rgba(var(--honey), .18), transparent),
+    radial-gradient(ellipse 48% 42% at 52% 35%, rgba(var(--honey), .055), transparent);
 }
 .landscape svg {
   position: absolute;
   width: 100%;
-  height: 68%;
+  height: 59%;
   bottom: 0;
   overflow: visible;
   stroke-width: .8;
 }
-#waves > g { transform-origin: center; opacity: .46; animation: tide 18s ease-in-out infinite alternate; }
-#waves > g + g { opacity: .21; animation-direction: alternate-reverse; animation-duration: 25s; }
+#waves > g { transform-origin: center; opacity: .27; animation: tide 22s ease-in-out infinite alternate; }
+#waves > g + g { opacity: .13; animation-direction: alternate-reverse; animation-duration: 30s; }
 .glint {
   stroke-width: 3;
   stroke: #fff;
@@ -193,7 +312,7 @@ body[data-view="content"] .landscape { display: none; }
   min-height: 100vh;
   min-height: 100svh;
   padding: calc(96px + env(safe-area-inset-top)) 0 calc(124px + env(safe-area-inset-bottom));
-  background: radial-gradient(ellipse 37% 43% at 50% 43%, rgba(var(--lemon), .11), transparent);
+  background: radial-gradient(ellipse 37% 43% at 50% 43%, rgba(var(--lemon), .055), transparent);
 }
 .portal {
   display: flex;
@@ -211,7 +330,7 @@ body[data-view="content"] .landscape { display: none; }
   content: "";
   position: absolute;
   inset: 89% 12% -8%;
-  background: radial-gradient(ellipse, rgba(156, 107, 16, .27), transparent 68%);
+  background: radial-gradient(ellipse, rgba(156, 107, 16, .2), transparent 68%);
   filter: blur(10px);
   transform: rotate(4deg);
   transition: opacity .55s;
@@ -222,12 +341,45 @@ body[data-view="content"] .landscape { display: none; }
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: translate .65s var(--ease), scale .65s var(--ease);
 }
-.glass img {
+.glass > img {
   width: 100%;
   height: auto;
-  filter: var(--glass-color) drop-shadow(0 24px 32px rgba(167, 123, 26, .16));
+  filter: var(--glass-color) saturate(.84) drop-shadow(0 18px 26px rgba(167, 123, 26, .11));
 }
-[data-theme="dark"] .glass img { filter: var(--glass-color) brightness(.96) drop-shadow(0 10px 48px #ffd55240); }
+[data-theme="dark"] .glass > img { filter: var(--glass-color) brightness(.96) drop-shadow(0 10px 48px #ffd55240); }
+.prints { display: none; }
+@media (hover: hover) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+  .prints {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* Follow the top edges of the sheets in archive.webp. */
+    clip-path: polygon(0 -40%, 100% -40%, 100% 16%, 85.3% 17%, 84.7% 10.3%, 36.5% 17.2%, 18.8% 15.4%, 18% 21%, 0 22%);
+  }
+  .prints img {
+    position: absolute;
+    width: 36%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    left: 32%;
+    top: 20%;
+    border: 4px solid white;
+    border-radius: 7% / 12%;
+    box-shadow: 0 2px 12px rgba(var(--shadow), .12), 0 0 0 1px rgba(var(--shadow), .07);
+    opacity: 0;
+    transform: scale(.86);
+    transition: transform .48s var(--ease), opacity .22s;
+  }
+  .prints img:first-child:not(:only-child) { --fan: -1; }
+  .prints img + img { --fan: 1; }
+  .portal:is(:hover, :focus-visible) .prints img {
+    transform: translate(calc(var(--fan, 0) * 43%), -89%) rotate(calc(var(--fan, 0) * 7deg));
+    pointer-events: auto;
+    opacity: 1;
+  }
+  .portal:is(:hover, :focus-visible) .prints img + img { transition-delay: .045s; }
+}
 .glass::after, .project-art::after {
   position: absolute;
   content: "";
@@ -255,13 +407,14 @@ body[data-view="content"] .landscape { display: none; }
   width: .78em;
   height: .78em;
   margin: -.1em 0 0 .08em;
-  border: 1px solid #ffffff70;
+  overflow: hidden;
+  border: 0;
   color: var(--paper);
   background: var(--ink);
-  box-shadow: 0 6px 19px rgba(var(--shadow), .16), inset 0 1px 2px #fff5;
+  box-shadow: 0 4px 14px rgba(var(--shadow), .1);
   transform: translate(var(--dx, 0), var(--dy, 0));
 }
-.portal-title svg { width: .4em; height: .4em; }
+.portal-title svg { width: .4em; height: .4em; stroke-width: 2; }
 
 /* Libraries.dev Border Beam, reduced to a cool capsule of light on the rim. */
 @property --beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -703,14 +856,19 @@ html:has(.enlarged[open]) { overflow: hidden; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (hover: hover) {
-  .theme-toggle:hover, .back:hover { border-color: var(--accent); color: var(--accent); }
-  .theme-toggle:hover svg { transform: rotate(-20deg); }
+  .back:hover { border-color: var(--accent); color: var(--accent); }
   .back:hover svg { transform: translateX(-3px); }
-  .portal:hover .glass { translate: 0 -10px; scale: 1.035; }
+  .portal:hover .glass { translate: 0 -6px; scale: 1.015; }
   .portal:hover .glass::after { opacity: .85; }
   .portal:hover .sculpture::before { opacity: .55; }
-  .portal:hover .round { background: var(--accent); }
-  .portal:hover .round svg, .project:has(.project-title:hover) .round svg { transform: translateX(3px); }
+  .portal:is(:hover, :focus-visible) .round { background: var(--accent); }
+  .portal:is(:hover, :focus-visible) .round svg { animation: forward .44s var(--ease); }
+  @keyframes forward {
+    35% { translate: 160% 0; }
+    36% { translate: -160% 0; }
+    100% { translate: 0; }
+  }
+  .project:has(.project-title:hover) .round svg { transform: translateX(3px); }
   .project:has(.project-title:hover) .round { border-color: var(--ink); color: var(--paper); background: var(--ink); }
   .project:has(.project-title:hover) .project-art {
     transform: translateY(-5px);
@@ -737,7 +895,8 @@ html:has(.enlarged[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   :root { --top: 18px; }
   .brand { font-size: 24px; gap: 8px; }
-  .brand img { width: 31px; }
+  .brand svg { width: 31px; }
+  .tools { --step: 46px; gap: 8px; }
   .round { width: 43px; height: 43px; }
   .landscape svg { height: min(43svh, 83vw); width: 126%; left: -13%; }
   .sculpture { width: min(80vw, 355px); }
@@ -758,6 +917,19 @@ html:has(.enlarged[open]) { overflow: hidden; }
   .prose { font-size: 16px; }
   .update { padding-top: 30px; }
 }
+@media (max-width: 480px) {
+  .masthead { --edge: 16px; }
+  .brand { font-size: 21px; gap: 6px; }
+  .brand svg { width: 24px; }
+  .tools { --step: 44px; gap: 4px; }
+  .tools svg { width: 21px; height: 21px; }
+  .tools nav::before { border-radius: 11px; }
+}
+@media (max-width: 364px) {
+  .masthead { --edge: 12px; }
+  .brand { font-size: 19px; }
+  .brand svg { display: none; }
+}
 @media (max-width: 360px) {
   .modes button { padding-inline: 11px; }
   .metadata a svg { display: none; }
@@ -770,7 +942,7 @@ html:has(.enlarged[open]) { overflow: hidden; }
   .sculpture { width: min(60svh, 65vw); }
   .portal-title { font-size: 30px; }
   .landscape svg { height: 50%; }
-  #research { padding-top: 84px; }
+  #research { padding-top: calc(94px + env(safe-area-inset-top)); }
   #empty { margin-top: 36px; }
 }
 @media (hover: none) {
